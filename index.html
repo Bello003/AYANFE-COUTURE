@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ayanfe Couture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet luxury editorial, as in the client's reference.
+   IDEA: a runway procession. The look in front faces you; the rest walk in behind, smaller and softer with distance.
+   PICTURE: cut-out model photos on white; each look's photo slot shows a tinted frame until photos arrive.
+   COLOUR and TYPE: white ground, near-black ink, colour comes only from the clothes. Bodoni Moda display, Jost for interface.
+   LAYOUT: header, full-bleed stage; title top-left, look details bottom-left, filters bottom-centre, controls bottom-right; The Edit slides in from the right. */
+:root{color-scheme:light;--bg:#fff;--ink:#141414;--muted:#6f6a66;--line:#e7e3df;--soft:#f6f4f2}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Jost,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+[hidden]{display:none!important}
+.cap{font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+
+header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:18px clamp(16px,2.6vw,40px);position:relative;z-index:20;background:var(--bg)}
+.nav{display:flex;gap:22px}
+.nav a{color:var(--ink);text-decoration:none;padding:8px 0;border-bottom:1px solid transparent}
+.nav a[aria-current=page]{border-color:var(--ink)}
+.logo{font-family:'Bodoni Moda',serif;font-size:clamp(26px,3.4vw,46px);font-weight:500;letter-spacing:.02em;line-height:1;text-decoration:none;color:var(--ink);white-space:nowrap;display:flex;align-items:baseline;gap:10px}
+.logo small{font-family:Jost,sans-serif;font-size:12px;letter-spacing:.26em;font-weight:500}
+.cartbtn{justify-self:end;display:flex;align-items:center;gap:10px;background:none;border:0;padding:10px 0;min-height:44px}
+.cartbtn b{background:var(--ink);color:#fff;border-radius:50%;width:22px;height:22px;display:grid;place-items:center;font-size:11px;font-weight:500;letter-spacing:0}
+
+.show{position:relative;height:calc(100vh - 82px);min-height:620px}
+.intro{position:absolute;left:clamp(16px,2.6vw,40px);top:24px;width:min(340px,30vw);z-index:5}
+.intro h1{font-family:'Bodoni Moda',serif;font-weight:400;font-size:clamp(34px,3.6vw,52px);line-height:1.02;margin:10px 0 14px;text-wrap:balance}
+.intro p{margin:0;color:#3d3a37;font-size:14.5px}
+.stage{position:absolute;inset:0 0 70px 0;overflow:hidden;z-index:1}
+.fig{position:absolute;bottom:0;left:50%;transform:translateX(-50%);display:grid;grid-template-rows:100%;mix-blend-mode:multiply;padding:0;border:0;background:none;transition:left .9s cubic-bezier(.6,.05,.3,1),height .9s cubic-bezier(.6,.05,.3,1),filter .9s,opacity .7s}
+.fig img{grid-area:1/1;height:100%;width:auto;display:block;transition:opacity .6s;justify-self:center;align-self:end}
+.fig .fi{opacity:0}.fig.front .fi{opacity:1}.fig.front .wi{opacity:0}
+.fig::after{content:"";grid-area:1/1;align-self:end;justify-self:center;width:86%;height:16px;margin-bottom:-8px;background:radial-gradient(closest-side,rgba(0,0,0,.18),transparent);z-index:-1}
+.fig.front{cursor:pointer}
+.info{position:absolute;left:clamp(16px,2.6vw,40px);bottom:96px;z-index:5;width:min(360px,34vw)}
+.num{font-family:'Bodoni Moda',serif;font-size:30px;line-height:1}
+.info h2{font-size:20px;font-weight:500;margin:10px 0 2px}
+.info p{margin:0 0 14px;color:#3d3a37}
+.dark{background:var(--ink);color:#fff;border:0;border-radius:99px;padding:11px 18px;min-height:40px}
+.dark:hover{background:#333}
+.bottom{position:absolute;left:0;right:0;bottom:0;height:70px;display:flex;align-items:center;gap:16px;padding:0 clamp(16px,2.6vw,40px);z-index:6}
+.counter{color:var(--muted);white-space:nowrap;min-width:60px}
+.filters{margin:0 auto;display:flex;align-items:center;gap:2px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:4px;overflow-x:auto;scrollbar-width:none;max-width:100%}
+.filters button{flex:none;border:0;background:none;border-radius:99px;padding:8px 14px;min-height:36px;white-space:nowrap;color:#3d3a37}
+.filters button[aria-pressed=true]{background:var(--ink);color:#fff}
+.filters i{width:1px;height:20px;background:var(--line);margin:0 6px;flex:none}
+.ctrls{display:flex;gap:8px}
+.circ{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;display:grid;place-items:center}
+.circ:hover{border-color:var(--ink)}
+.circ svg{width:16px;height:16px;fill:currentColor}
+.empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);text-align:center}
+
+.panel{position:fixed;top:92px;right:16px;bottom:16px;width:min(420px,calc(100% - 32px));background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.12);z-index:30;display:flex;flex-direction:column;transform:translateX(calc(100% + 24px));transition:transform .45s cubic-bezier(.3,.7,.2,1);visibility:hidden}
+.panel.open{transform:none;visibility:visible}
+.phead{padding:24px 24px 16px;border-bottom:1px solid var(--line);position:relative}
+.phead .sub{color:var(--muted);margin:6px 0 0;letter-spacing:.14em}
+.phead h3{font-size:26px;font-weight:500;line-height:1.15;margin:8px 0 4px}
+.phead p{margin:0;color:var(--muted);font-size:13.5px}
+.x{position:absolute;top:16px;right:16px;width:40px;height:40px;border-radius:50%;border:0;background:var(--soft);font-size:20px;line-height:1}
+.size{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:14px}
+.size select{border:1px solid var(--line);border-radius:99px;padding:8px 12px;min-height:40px;background:#fff;font-size:15px}
+.plist{flex:1;overflow:auto;padding:0 24px}
+.pc{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+.pc:last-child{border:0}
+.sw{width:72px;height:80px;border-radius:8px;background:var(--soft);display:grid;place-items:center;overflow:hidden}
+.sw img{width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply}
+.sw span{width:38px;height:46px;border-radius:6px}
+.pc .k{color:var(--muted);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase}
+.pc .n{font-weight:500;line-height:1.25;margin:2px 0}
+.pc .d{color:var(--muted);font-size:13px}
+.pc .pr{font-weight:500;margin-top:4px;white-space:nowrap}
+.add{border:1px solid var(--ink);background:#fff;border-radius:99px;padding:8px 14px;min-height:40px;min-width:64px;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.add.done{background:var(--ink);color:#fff}
+.pfoot{padding:16px 24px 20px;border-top:1px solid var(--line)}
+.whole{width:100%;background:var(--ink);color:#fff;border:0;border-radius:99px;padding:14px;min-height:48px;letter-spacing:.12em;text-transform:uppercase;font-size:13px}
+.fine{font-size:12px;color:var(--muted);margin:10px 0 0;line-height:1.45}
+
+.scrim{position:fixed;inset:0;background:rgba(20,20,20,.35);z-index:40}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:#fff;z-index:50;overflow:auto;padding:24px 24px 32px}
+.drawer h3{font-family:'Bodoni Moda',serif;font-weight:400;font-size:34px;margin:0 0 16px}
+.ci{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+.ci .sw{width:56px;height:64px}
+.ci p{margin:0;font-size:14px}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:99px;margin-top:6px}
+.qty button{width:34px;height:34px;border:0;background:none;font-size:16px}
+.qty span{min-width:22px;text-align:center;font-size:14px}
+.rm{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:13px;padding:4px 0}
+.tot{display:flex;justify-content:space-between;padding:5px 0}
+.tot.big{font-weight:600;font-size:18px;border-top:1px solid var(--line);margin-top:6px;padding-top:12px}
+.tot span:last-child{white-space:nowrap}
+label{display:block;font-size:13.5px;font-weight:500;margin-bottom:12px}
+input,select,textarea{display:block;width:100%;margin-top:6px;padding:11px 12px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:#fff;min-height:44px}
+textarea{min-height:76px;resize:vertical}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.radio label{display:flex;align-items:center;gap:10px;font-weight:400;margin-bottom:4px;min-height:38px}
+.radio input{width:18px;height:18px;min-height:0;margin:0}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.ghost{background:#fff;border:1px solid var(--line);border-radius:99px;padding:11px 18px;min-height:44px}
+.err{color:#b3261e;font-size:14px;min-height:1.3em;margin:8px 0 0}
+pre.order{white-space:pre-wrap;background:var(--soft);border-radius:12px;padding:14px;font:13.5px/1.5 Jost,sans-serif}
+.wa{display:inline-flex;align-items:center;background:#1f8f4e;color:#fff;text-decoration:none;border-radius:99px;padding:12px 20px;min-height:44px;font-weight:500}
+.muted{color:var(--muted)}
+
+.book{padding:28px clamp(16px,2.6vw,40px) 60px;max-width:1400px;margin:auto}
+.book h1{font-family:'Bodoni Moda',serif;font-weight:400;font-size:clamp(34px,4vw,52px);margin:0 0 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:28px 20px;margin-top:28px}
+.card{background:none;border:0;padding:0;text-align:left}
+.card .ph{background:var(--soft);aspect-ratio:3/4;border-radius:12px;position:relative;overflow:hidden}
+.card .ph img{position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:94%;width:auto;mix-blend-mode:multiply}
+.card b{display:block;font-weight:500;margin-top:10px}
+.card span{color:var(--muted);font-size:14px}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px;padding:18px clamp(16px,2.6vw,40px) 24px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:99px;padding:10px 18px;z-index:60;font-size:14px}
+
+@media(max-width:900px){
+ .show{height:auto;min-height:0;display:flex;flex-direction:column}
+ .intro,.info,.bottom{position:static;width:auto}
+ .intro{padding:4px 16px 0}.intro h1{font-size:34px;margin:6px 0 8px}
+ .stage{position:relative;inset:auto;height:62vh;min-height:420px}
+ .info{padding:14px 16px 4px}
+ .bottom{height:auto;flex-wrap:wrap;padding:10px 16px 20px}
+ .filters{order:3;width:100%;margin:0}
+ .ctrls{margin-left:auto}
+ .panel{top:auto;left:0;right:0;bottom:0;width:100%;height:86vh;border-radius:18px 18px 0 0;transform:translateY(105%)}
+ header{grid-template-columns:auto 1fr auto;gap:12px}.logo{justify-self:center}.logo small{display:none}
+}
+@media(max-width:520px){.nav{gap:12px}.nav a{font-size:13px}.logo{font-size:24px}.cartbtn span{display:none}}
+@media(prefers-reduced-motion:reduce){.fig,.fig img,.panel{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <nav class="nav cap"><a href="#runway" id="navRun" aria-current="page">Runway</a><a href="#lookbook" id="navBook">Lookbook</a></nav>
+  <a class="logo" href="#runway">AYANFE <small>COUTURE</small></a>
+  <button class="cartbtn cap" id="cartBtn"><span>Cart</span> <b id="cartCount">0</b></button>
+</header>
+
+<main id="runway">
+<section class="show" aria-label="Runway">
+  <div class="intro">
+    <div class="cap">Season 2026</div>
+    <h1>From Lagos to London</h1>
+    <p>Twelve looks in African and English attire for the owambe, the wedding, the office and the weekend. Tap the look in front to buy its pieces.</p>
+  </div>
+  <div class="stage" id="stage"></div>
+  <div class="info" id="info">
+    <div class="num" id="iNum"></div>
+    <h2 id="iName"></h2>
+    <p id="iMeta"></p>
+    <button class="dark cap" id="seeBtn">See the pieces</button>
+  </div>
+  <div class="bottom">
+    <span class="counter cap" id="counter"></span>
+    <div class="filters cap" id="filters" role="group" aria-label="Filter looks"></div>
+    <div class="ctrls">
+      <button class="circ" id="prev" aria-label="Previous look"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7 1.4-1.4L10.8 12l5.6-5.6z"/></svg></button>
+      <button class="circ" id="play" aria-label="Pause"><svg viewBox="0 0 24 24" id="playIco"></svg></button>
+      <button class="circ" id="next" aria-label="Next look"><svg viewBox="0 0 24 24"><path d="M9 5 7.6 6.4l5.6 5.6-5.6 5.6L9 19l7-7z"/></svg></button>
+    </div>
+  </div>
+</section>
+</main>
+
+<section class="book" id="lookbook" hidden>
+  <div class="cap">Season 2026</div>
+  <h1>Lookbook</h1>
+  <p class="muted">Every look in the show. Choose one to see it on the runway.</p>
+  <div class="grid" id="grid"></div>
+</section>
+
+<footer class="foot">
+  <span>© <span id="yr">2026</span> Ayanfe Couture. All rights reserved.</span>
+  <span>Photos, designs and text on this site may not be copied or reused without written permission.</span>
+</footer>
+
+<aside class="panel" id="panel" aria-label="The edit" aria-hidden="true">
+  <div class="phead">
+    <button class="x" id="pClose" aria-label="Close">×</button>
+    <div class="cap">The edit</div>
+    <div class="cap sub" id="pSub"></div>
+    <h3 id="pName"></h3>
+    <p id="pMeta"></p>
+    <div class="size"><span>Size</span><select id="pSize"><option>XS</option><option>S</option><option selected>M</option><option>L</option><option>XL</option><option>XXL</option><option>Made to measure</option></select></div>
+  </div>
+  <div class="plist" id="plist"></div>
+  <div class="pfoot">
+    <button class="whole" id="wholeBtn"></button>
+    <p class="fine">Made to your measurements in 14 days. Lagos delivery ₦5,000; elsewhere in Nigeria ₦9,500. Looks and prices shown are sample content.</p>
+  </div>
+</aside>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="cart" hidden aria-label="Cart">
+  <button class="x" id="cClose" aria-label="Close cart">×</button>
+  <div id="vCart">
+    <h3>Cart</h3>
+    <div id="items"></div>
+    <div id="cFoot">
+      <label>Delivery<select id="deliv"></select></label>
+      <div class="tot"><span>Subtotal</span><span id="sub"></span></div>
+      <div class="tot"><span>Delivery</span><span id="dfee"></span></div>
+      <div class="tot big"><span>Total</span><span id="total"></span></div>
+      <button class="whole" id="toCo" style="margin-top:14px">Check out</button>
+    </div>
+  </div>
+  <form id="vCo" hidden novalidate>
+    <h3>Check out</h3>
+    <label>Full name<input id="coName" required autocomplete="name"></label>
+    <label>WhatsApp number<input id="coPhone" required type="tel" autocomplete="tel"></label>
+    <label>Email<input id="coEmail" type="email" autocomplete="email"></label>
+    <label>Delivery address<textarea id="coAddr" required autocomplete="street-address"></textarea></label>
+    <div class="row">
+      <label>City<input id="coCity" required autocomplete="address-level2"></label>
+      <label>Country<select id="coCountry"><option>Nigeria</option><option>United Kingdom</option><option>United States</option><option>Canada</option><option>Other</option></select></label>
+    </div>
+    <label>Measurements (for made-to-measure pieces)<textarea id="coMeas" placeholder="Bust or chest, waist, hips, shoulder, full length, in inches"></textarea></label>
+    <p class="muted" id="payNote" hidden>You'll pay securely with Paystack: card, bank transfer or USSD. Your receipt is emailed to you.</p>
+    <div class="radio" id="payChoice"><div style="font-size:13.5px;font-weight:500;margin-bottom:4px">Payment</div>
+      <label><input type="radio" name="pay" value="Bank transfer" checked>Bank transfer</label>
+      <label><input type="radio" name="pay" value="Card payment link">Card payment link</label>
+      <label><input type="radio" name="pay" value="Pay on delivery (Lagos only)">Pay on delivery (Lagos only)</label>
+    </div>
+    <div class="tot big"><span>Total</span><span id="coTotal"></span></div>
+    <div class="btns"><button type="button" class="ghost" id="coBack">Back to cart</button><button type="submit" class="dark" id="placeBtn" style="padding:12px 22px">Place order</button></div>
+    <p class="err" id="coErr" role="alert"></p>
+  </form>
+  <div id="vDone" hidden>
+    <h3>Order <span id="ordNo"></span></h3>
+    <p id="doneMsg">Your order is ready. Send it to us on WhatsApp and we'll reply with payment details and your delivery date.</p>
+    <pre class="order" id="ordText"></pre>
+    <div class="btns"><a class="wa" id="ordWa" href="#" target="_blank" rel="noopener">Send order on WhatsApp</a><button class="ghost" id="copyOrd" type="button">Copy order details</button></div>
+  </div>
+</aside>
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script>
+{
+// The store's WhatsApp number, international format without "+", e.g. "2348012345678".
+const STORE_WA = '2349023605043';
+// Paystack PUBLIC key from Paystack > Settings > API Keys & Webhooks (starts with pk_test_ or pk_live_).
+// Never put the secret key (sk_...) here. Left empty, checkout sends the order on WhatsApp instead.
+const PAYSTACK_PUBLIC_KEY = '';
+
+// Each look: front = photo facing the camera, walk = photo walking in profile, facing LEFT.
+// Photos on a plain white background. Put the file names in front/walk, e.g. 'looks/a1-front.jpg'.
+// Piece rows: [type, name, detail, price, optional photo]
+const LOOKS = [
+ {id:'a1', name:'Ìyálóde aso-oke', g:'w', cats:['African','Owambe'], occ:'Owambe', c:'#8a2340', front:'looks/01-front.jpg', walk:'looks/01-walk.jpg', pieces:[
+   ['Top','Aso-oke buba','Hand-woven, gold weft',120000],['Wrapper','Aso-oke iro','Hand-woven, gold weft',140000],['Headwear','Matching gele','Stiff aso-oke',45000],['Jewellery','Coral bead set','Necklace, bracelets, earrings',85000],['Shoes','Gold block sandals','Metallic leather',70000]]},
+ {id:'e1', name:'Tuxedo, aso-oke bow tie', g:'m', cats:['English','Suits','Dinner'], occ:'Dinner', c:'#1b1b1b', front:'looks/02-front.jpg', walk:'looks/02-walk.jpg', pieces:[
+   ['Jacket','Black peak-lapel tuxedo jacket','Wool with satin lapels',420000],['Trousers','Black tuxedo trousers','Satin side stripe',170000],['Accessory','Aso-oke bow tie and pocket square','Hand-woven cotton',40000],['Jewellery','Gold cufflinks','Gold vermeil',80000],['Shoes','Black patent shoes','Patent calf leather',230000]]},
+ {id:'a2', name:'Indigo adire gown', g:'w', cats:['African','Gowns'], occ:'Gowns', c:'#1d2f6b', front:'looks/03-front.jpg', walk:'looks/03-walk.jpg', pieces:[
+   ['Gown','Adire wrap gown','Hand-dyed cotton, Abeokuta',160000],['Headwear','Adire head wrap','Hand-dyed cotton',30000],['Jewellery','Brass drop earrings','Hand-cast brass',35000],['Shoes','Navy slingback heels','Suede',90000]]},
+ {id:'e2', name:'Navy chalk-stripe suit', g:'m', cats:['English','Suits'], occ:'Suits', c:'#22293a', front:'looks/04-front.jpg', walk:'looks/04-walk.jpg', pieces:[
+   ['Jacket','Double-breasted chalk-stripe jacket','Super 120s wool',300000],['Trousers','Pleated suit trousers','Super 120s wool',140000],['Shirt','White poplin shirt','Cotton poplin',60000],['Tie','Wine silk tie','Woven silk',35000],['Shoes','Dark brown oxfords','Calf leather',180000]]},
+ {id:'a3', name:'Emerald agbada', g:'m', cats:['African','Owambe'], occ:'Owambe', c:'#145c45', front:'looks/05-front.jpg', walk:'looks/05-walk.jpg', pieces:[
+   ['Robe','Emerald agbada','Damask with hand embroidery',280000],['Kaftan','Inner kaftan and sokoto','Matching damask',120000],['Headwear','Fila cap','Matching damask',25000],['Jewellery','Wooden prayer beads','Polished sandalwood',30000],['Shoes','Tan horsebit loafers','Calf leather',150000]]},
+ {id:'e3', name:'Satin evening gown', g:'w', cats:['English','Gowns','Dinner'], occ:'Dinner', c:'#0f4c5c', front:'looks/06-front.jpg', walk:'looks/06-walk.jpg', pieces:[
+   ['Gown','Off-shoulder duchess satin gown','Duchess satin',380000],['Accessory','Opera gloves','Satin',45000],['Jewellery','Gold drop earrings','Gold vermeil',60000],['Shoes','Gold strappy heels','Metallic leather',150000]]},
+ {id:'a4', name:'Kente kaftan', g:'m', cats:['African','Casual'], occ:'Casual', c:'#c98a14', front:'looks/07-front.jpg', walk:'looks/07-walk.jpg', pieces:[
+   ['Kaftan','Ankle-length kente kaftan','Woven kente',95000],['Trousers','Black straight trousers','Cotton twill',45000],['Headwear','Kente cap','Woven kente',20000],['Shoes','Leather slides','Vegetable-tanned leather',60000]]},
+ {id:'e4', name:'Tartan trench', g:'w', cats:['English','Casual'], occ:'Casual', c:'#7a1b22', front:'looks/08-front.jpg', walk:'looks/08-walk.jpg', pieces:[
+   ['Coat','Belted tartan trench','Wool tartan, satin lining',240000],['Top','Black roll neck','Merino wool',55000],['Trousers','Slim black trousers','Wool blend',80000],['Shoes','Black ankle boots','Calf leather',160000]]},
+ {id:'a5', name:'Ankara peplum set', g:'w', cats:['African','Casual'], occ:'Casual', c:'#0f6b6b', front:'looks/09-front.jpg', walk:'looks/09-walk.jpg', pieces:[
+   ['Top','Ankara peplum top','Cotton wax print',38000],['Skirt','Black pencil skirt','Stretch crepe',30000],['Bag','Ankara clutch','Wax print and leather',55000],['Shoes','Red mules','Leather',48000]]},
+ {id:'e5', name:'Tweed three-piece', g:'m', cats:['English','Suits'], occ:'Suits', c:'#6b5a43', front:'looks/10-front.jpg', walk:'looks/10-walk.jpg', pieces:[
+   ['Jacket','Herringbone tweed jacket','Wool tweed',210000],['Waistcoat','Matching waistcoat','Wool tweed',80000],['Trousers','Tweed trousers','Wool tweed',110000],['Headwear','Flat cap','Wool tweed',35000],['Shoes','Brown brogues','Calf leather',170000]]},
+ {id:'a6', name:'Bottle-green senator', g:'m', cats:['African','Suits'], occ:'Suits', c:'#2c4a3e', front:'looks/11-front.jpg', walk:'looks/11-walk.jpg', pieces:[
+   ['Top','Senator tunic','Cashmere-blend suiting',70000],['Trousers','Matching trousers','Cashmere-blend suiting',40000],['Headwear','Matching cap','Cashmere-blend suiting',18000],['Shoes','Black loafers','Calf leather',120000]]},
+ {id:'e6', name:'Floral tea dress', g:'w', cats:['English','Casual'], occ:'Garden party', c:'#c2456b', front:'looks/12-front.jpg', walk:'looks/12-walk.jpg', pieces:[
+   ['Dress','Floral midi tea dress','Printed crepe',98000],['Headwear','Pillbox fascinator','Sinamay and feather',40000],['Bag','Top-handle bag','Leather',85000],['Shoes','Pink court shoes','Suede',75000]]}
+];
+const GENDERS = [['all','Everyone'],['w','Women'],['m','Men']];
+const CATS = ['All','African','English','Owambe','Gowns','Suits','Dinner','Casual'];
+const DELIVERY = [{id:'lagos',label:'Lagos delivery',fee:5000},{id:'ng',label:'Elsewhere in Nigeria',fee:9500},{id:'intl',label:'International',fee:65000},{id:'pickup',label:'Studio pickup',fee:0}];
+
+const $ = id => document.getElementById(id);
+const naira = n => '₦' + n.toLocaleString('en-NG');
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const pad = n => String(n).padStart(2, '0');
+const total = L => L.pieces.reduce((s, p) => s + p[3], 0);
+const waLink = t => 'https://wa.me/' + STORE_WA + '?text=' + encodeURIComponent(t);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Photo slot shown until a look has its photos.
+function slot(L, walk) {
+  const w = walk ? 150 : 128, h = 380, r = w / 2 - 6;
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${w} ${h}'><defs><linearGradient id='g' x2='0' y2='1'><stop offset='0' stop-color='${L.c}' stop-opacity='.16'/><stop offset='1' stop-color='${L.c}' stop-opacity='.6'/></linearGradient></defs><path d='M6 ${h} V${r + 6} A${r} ${r} 0 0 1 ${w - 6} ${r + 6} V${h} Z' fill='url(#g)'/></svg>`;
+  return 'data:image/svg+xml,' + encodeURIComponent(svg);
+}
+const frontSrc = L => L.front || slot(L, false);
+const walkSrc = L => L.walk || slot(L, true);
+
+// ---------- runway ----------
+let gender = 'all', cat = 'All', list = [], cur = 0, playing = !reduced, panelOpen = false, timer;
+const narrow = () => matchMedia('(max-width:900px)').matches;
+function slots() {
+  return narrow()
+    ? [{x:28,h:.92},{x:68,h:.62},{x:83,h:.5,b:1},{x:94,h:.42,b:2}]
+    : [{x:32,h:.9},{x:57,h:.7},{x:67,h:.61,b:.6},{x:75.5,h:.54,b:1.2},{x:82.5,h:.48,b:2},{x:88.5,h:.43,b:2.8},{x:94,h:.39,b:3.6}];
+}
+function buildFilters() {
+  $('filters').innerHTML = GENDERS.map(([v, t]) => `<button data-g="${v}" aria-pressed="${v === gender}">${t}</button>`).join('') + '<i></i>' +
+    CATS.map(c => `<button data-c="${c}" aria-pressed="${c === cat}">${c}</button>`).join('');
+}
+function buildStage(keepId) {
+  list = LOOKS.filter(L => (gender === 'all' || L.g === gender) && (cat === 'All' || L.cats.includes(cat)));
+  const k = keepId ? list.findIndex(L => L.id === keepId) : -1;
+  cur = k >= 0 ? k : 0;
+  $('stage').innerHTML = list.length
+    ? list.map((L, k) => `<button class="fig" data-k="${k}" tabindex="-1" aria-label="${esc(L.name)}"><img class="wi" src="${walkSrc(L)}" alt=""><img class="fi" src="${frontSrc(L)}" alt=""></button>`).join('')
+    : '<p class="empty">No looks match these filters. Try Everyone and All.</p>';
+  $('info').style.visibility = list.length ? '' : 'hidden';
+  place(); updateInfo();
+}
+function place() {
+  const S = slots(), n = list.length;
+  document.querySelectorAll('.fig').forEach(el => {
+    const d = (+el.dataset.k - cur + n) % n;
+    let s;
+    if (d < S.length) s = S[d];
+    else if (d === n - 1 && n > S.length) s = {x:-12, h:.95, o:0};
+    else s = {x:106, h:.36, o:0, b:4};
+    el.style.left = s.x + '%';
+    el.style.height = s.h * 100 + '%';
+    el.style.filter = s.b ? `blur(${s.b}px)` : 'none';
+    el.style.opacity = s.o === 0 ? 0 : 1;
+    el.style.zIndex = 50 - d;
+    el.classList.toggle('front', d === 0);
+    el.tabIndex = d === 0 ? 0 : -1;
+    el.style.pointerEvents = d < S.length ? '' : 'none';
+  });
+}
+function updateInfo() {
+  const n = list.length;
+  $('counter').textContent = n ? `${pad(cur + 1)} / ${pad(n)}` : '00 / 00';
+  if (!n) return;
+  const L = list[cur];
+  $('iNum').textContent = pad(LOOKS.indexOf(L) + 1);
+  $('iName').textContent = L.name;
+  $('iMeta').textContent = `${L.occ} · ${L.pieces.length} pieces · ${naira(total(L))}`;
+  if (panelOpen) fillPanel();
+}
+function go(k) {
+  if (!list.length) return;
+  cur = (k + list.length) % list.length;
+  place(); updateInfo(); restart();
+}
+function restart() {
+  clearInterval(timer);
+  if (playing) timer = setInterval(() => { if (!panelOpen && document.visibilityState === 'visible' && $('cart').hidden) go(cur + 1); }, 4200);
+}
+function setPlay(on) {
+  playing = on;
+  $('play').setAttribute('aria-label', on ? 'Pause' : 'Play');
+  $('playIco').innerHTML = on ? '<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>' : '<path d="M8 5v14l11-7z"/>';
+  restart();
+}
+$('filters').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.g) gender = b.dataset.g; else cat = b.dataset.c;
+  buildFilters(); buildStage(list[cur] && list[cur].id); restart();
+});
+$('stage').addEventListener('click', e => {
+  const f = e.target.closest('.fig'); if (!f) return;
+  if (f.classList.contains('front')) openPanel(); else go(+f.dataset.k);
+});
+$('prev').addEventListener('click', () => go(cur - 1));
+$('next').addEventListener('click', () => go(cur + 1));
+$('play').addEventListener('click', () => setPlay(!playing));
+$('seeBtn').addEventListener('click', openPanel);
+addEventListener('resize', place);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { if (!$('cart').hidden) closeCart(); else if (panelOpen) closePanel(); return; }
+  if (e.target.closest('input,textarea,select') || !$('cart').hidden || location.hash === '#lookbook') return;
+  if (e.key === 'ArrowRight') go(cur + 1);
+  if (e.key === 'ArrowLeft') go(cur - 1);
+});
+
+// ---------- the edit ----------
+function fillPanel() {
+  const L = list[cur];
+  $('pSub').textContent = `Look ${pad(LOOKS.indexOf(L) + 1)} · ${L.occ}`;
+  $('pName').textContent = L.name;
+  $('pMeta').textContent = `${L.pieces.length} pieces · made to measure`;
+  $('plist').innerHTML = L.pieces.map((p, i) => `<div class="pc"><div class="sw">${p[4] ? `<img src="${esc(p[4])}" alt="">` : `<span style="background:${L.c}"></span>`}</div><div><div class="k">${esc(p[0])}</div><div class="n">${esc(p[1])}</div><div class="d">${esc(p[2])}</div><div class="pr">${naira(p[3])}</div></div><button class="add" data-i="${i}">Add</button></div>`).join('');
+  $('wholeBtn').textContent = `Add the whole look · ${naira(total(L))}`;
+}
+function openPanel() {
+  if (!list.length) return;
+  panelOpen = true; fillPanel();
+  $('panel').classList.add('open'); $('panel').setAttribute('aria-hidden', 'false'); $('pClose').focus();
+}
+function closePanel() {
+  panelOpen = false; $('panel').classList.remove('open'); $('panel').setAttribute('aria-hidden', 'true');
+  const f = document.querySelector('.fig.front'); if (f) f.focus();
+}
+$('pClose').addEventListener('click', closePanel);
+$('plist').addEventListener('click', e => {
+  const b = e.target.closest('.add'); if (!b) return;
+  addPiece(list[cur], +b.dataset.i);
+  b.textContent = 'Added'; b.classList.add('done');
+  setTimeout(() => { b.textContent = 'Add'; b.classList.remove('done'); }, 1400);
+  toast(`${list[cur].pieces[+b.dataset.i][1]} added to your cart`);
+});
+$('wholeBtn').addEventListener('click', () => {
+  const L = list[cur]; L.pieces.forEach((p, i) => addPiece(L, i));
+  toast(`${L.name}, all ${L.pieces.length} pieces added`);
+});
+
+// ---------- cart ----------
+let cart = [], deliv = 'lagos';
+try { cart = JSON.parse(localStorage.getItem('ac-cart') || '[]').filter(x => LOOKS.some(L => L.id === x.id && L.pieces[x.i])); } catch (e) {}
+const save = () => { try { localStorage.setItem('ac-cart', JSON.stringify(cart)); } catch (e) {} };
+const byId = id => LOOKS.find(L => L.id === id);
+const subtotal = () => cart.reduce((s, x) => s + byId(x.id).pieces[x.i][3] * x.q, 0);
+const fee = () => cart.length ? DELIVERY.find(d => d.id === deliv).fee : 0;
+function addPiece(L, i) {
+  const size = $('pSize').value, hit = cart.find(x => x.id === L.id && x.i === i && x.size === size);
+  if (hit) hit.q++; else cart.push({id: L.id, i, size, q: 1});
+  save(); renderCart();
+}
+$('deliv').innerHTML = DELIVERY.map(d => `<option value="${d.id}">${d.label}, ${d.fee ? naira(d.fee) : 'free'}</option>`).join('');
+$('deliv').addEventListener('change', e => { deliv = e.target.value; renderCart(); });
+function renderCart() {
+  $('cartCount').textContent = cart.reduce((s, x) => s + x.q, 0);
+  $('items').innerHTML = cart.length ? cart.map((x, k) => {
+    const L = byId(x.id), p = L.pieces[x.i];
+    return `<div class="ci"><div class="sw">${p[4] ? `<img src="${esc(p[4])}" alt="">` : `<span style="background:${L.c};width:30px;height:36px"></span>`}</div><div><p><b style="font-weight:500">${esc(p[1])}</b></p><p class="muted">${esc(L.name)}, size ${esc(x.size)}</p><button class="rm" data-rm="${k}">Remove</button></div><div style="text-align:right"><p>${naira(p[3] * x.q)}</p><div class="qty"><button data-q="${k}" data-d="-1" aria-label="Fewer">−</button><span>${x.q}</span><button data-q="${k}" data-d="1" aria-label="More">+</button></div></div></div>`;
+  }).join('') : '<p class="muted" style="padding:20px 0">Your cart is empty. Tap the look in front on the runway to shop its pieces.</p>';
+  $('cFoot').hidden = !cart.length;
+  $('sub').textContent = naira(subtotal());
+  $('dfee').textContent = fee() ? naira(fee()) : 'Free';
+  $('total').textContent = $('coTotal').textContent = naira(subtotal() + fee());
+}
+$('items').addEventListener('click', e => {
+  const r = e.target.closest('[data-rm]'), q = e.target.closest('[data-q]');
+  if (r) cart.splice(+r.dataset.rm, 1);
+  if (q) { const x = cart[+q.dataset.q]; x.q = Math.max(1, Math.min(20, x.q + +q.dataset.d)); }
+  if (r || q) { save(); renderCart(); }
+});
+const view = v => { $('vCart').hidden = v !== 'cart'; $('vCo').hidden = v !== 'co'; $('vDone').hidden = v !== 'done'; };
+function openCart() { view('cart'); $('cart').hidden = false; $('scrim').hidden = false; $('cClose').focus(); }
+function closeCart() { $('cart').hidden = true; $('scrim').hidden = true; $('cartBtn').focus(); }
+$('cartBtn').addEventListener('click', openCart);
+$('cClose').addEventListener('click', closeCart);
+$('scrim').addEventListener('click', closeCart);
+$('toCo').addEventListener('click', () => { view('co'); $('coErr').textContent = ''; $('coName').focus(); });
+$('coBack').addEventListener('click', () => view('cart'));
+const PAY_ONLINE = !!PAYSTACK_PUBLIC_KEY;
+if (PAY_ONLINE) { $('payChoice').hidden = true; $('payNote').hidden = false; $('coEmail').required = true; $('placeBtn').textContent = 'Pay with Paystack'; }
+function loadPaystack() {
+  return new Promise((ok, fail) => {
+    if (window.PaystackPop) return ok();
+    const sc = document.createElement('script');
+    sc.src = 'https://js.paystack.co/v2/inline.js'; sc.onload = () => ok(); sc.onerror = () => fail();
+    document.head.appendChild(sc);
+  });
+}
+function finish(no, text, msg) {
+  $('ordNo').textContent = no; $('ordText').textContent = text; $('ordWa').href = waLink(text); $('doneMsg').textContent = msg;
+  cart = []; save(); renderCart(); $('vCo').reset(); view('done');
+}
+$('vCo').addEventListener('submit', e => {
+  e.preventDefault();
+  $('coErr').textContent = '';
+  const bad = [...$('vCo').querySelectorAll('[required]')].find(f => !f.value.trim());
+  if (bad) { $('coErr').textContent = 'Fill in ' + bad.closest('label').firstChild.textContent.toLowerCase() + ' to place the order.'; bad.focus(); return; }
+  const needsMeas = cart.some(x => x.size === 'Made to measure');
+  if (needsMeas && !$('coMeas').value.trim()) { $('coErr').textContent = 'Add your measurements for the made-to-measure pieces.'; $('coMeas').focus(); return; }
+  const no = 'AC-' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase();
+  const d = DELIVERY.find(x => x.id === deliv), v = id => $(id).value.trim(), sum = subtotal() + fee();
+  const pay = PAY_ONLINE ? 'Paystack' : document.querySelector('[name=pay]:checked').value;
+  const lines = cart.map(x => { const L = byId(x.id), p = L.pieces[x.i]; return `${x.q} x ${p[1]} (${L.name}, size ${x.size}) ${naira(p[3] * x.q)}`; });
+  const text = [`Ayanfe Couture order ${no}`, '', ...lines, '', `Subtotal: ${naira(subtotal())}`, `Delivery (${d.label}): ${d.fee ? naira(d.fee) : 'free'}`, `Total: ${naira(sum)}`, '',
+    `Name: ${v('coName')}`, `WhatsApp: ${v('coPhone')}`, v('coEmail') && `Email: ${v('coEmail')}`, `Address: ${v('coAddr')}, ${v('coCity')}, ${$('coCountry').value}`,
+    v('coMeas') && `Measurements: ${v('coMeas')}`, `Payment: ${pay}`].filter(l => l !== '' && l !== false).join('\n').replace(/\n(Subtotal|Name)/g, '\n\n$1');
+  if (!PAY_ONLINE) return finish(no, text, "Your order is ready. Send it to us on WhatsApp and we'll reply with payment details and your delivery date.");
+  const btn = $('placeBtn'); btn.disabled = true; btn.textContent = 'Opening Paystack…';
+  const field = (n, val) => ({display_name: n, variable_name: n.toLowerCase().replace(/ /g, '_'), value: val});
+  loadPaystack().then(() => {
+    new window.PaystackPop().newTransaction({
+      key: PAYSTACK_PUBLIC_KEY, email: v('coEmail'), amount: sum * 100, currency: 'NGN', reference: no,
+      firstName: v('coName').split(' ')[0], lastName: v('coName').split(' ').slice(1).join(' '), phone: v('coPhone'),
+      metadata: {order: no, custom_fields: [field('Items', lines.join('; ')), field('Delivery', `${d.label}: ${v('coAddr')}, ${v('coCity')}, ${$('coCountry').value}`), field('WhatsApp', v('coPhone')), field('Measurements', v('coMeas') || 'Standard sizes')]},
+      onSuccess: tx => { btn.disabled = false; btn.textContent = 'Pay with Paystack'; finish(no, text + `\nPaystack reference: ${tx.reference}`, `Payment received. Your order is confirmed and Paystack has emailed your receipt to ${v('coEmail')}. We'll message you on WhatsApp when it's ready to ship.`); },
+      onCancel: () => { btn.disabled = false; btn.textContent = 'Pay with Paystack'; $('coErr').textContent = 'Payment was cancelled. Your cart is saved, so you can try again.'; },
+      onError: er => { btn.disabled = false; btn.textContent = 'Pay with Paystack'; $('coErr').textContent = 'Paystack could not start the payment: ' + (er && er.message ? er.message : 'please try again.'); }
+    });
+  }).catch(() => { btn.disabled = false; btn.textContent = 'Pay with Paystack'; $('coErr').textContent = "Paystack couldn't load. Check your connection and try again."; });
+});
+$('copyOrd').addEventListener('click', () => {
+  navigator.clipboard.writeText($('ordText').textContent).then(() => toast('Order details copied'), () => {
+    const r = document.createRange(); r.selectNodeContents($('ordText')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast('Order selected, press copy');
+  });
+});
+
+// ---------- lookbook and routing ----------
+$('grid').innerHTML = LOOKS.map((L, k) => `<button class="card" data-id="${L.id}"><div class="ph"><img src="${frontSrc(L)}" alt=""></div><b>${pad(k + 1)} ${esc(L.name)}</b><span>${L.occ} · ${naira(total(L))}</span></button>`).join('');
+$('grid').addEventListener('click', e => {
+  const c = e.target.closest('.card'); if (!c) return;
+  gender = 'all'; cat = 'All'; buildFilters(); buildStage(c.dataset.id);
+  location.hash = 'runway';
+});
+function route() {
+  const book = location.hash === '#lookbook';
+  $('runway').hidden = book; $('lookbook').hidden = !book;
+  $('navRun').removeAttribute('aria-current'); $('navBook').removeAttribute('aria-current');
+  $(book ? 'navBook' : 'navRun').setAttribute('aria-current', 'page');
+  if (book) { closePanel(); scrollTo(0, 0); } else requestAnimationFrame(place);
+}
+addEventListener('hashchange', route);
+
+let tt;
+function toast(m) { $('toast').textContent = m; $('toast').hidden = false; clearTimeout(tt); tt = setTimeout(() => $('toast').hidden = true, 2400); }
+
+$('yr').textContent = new Date().getFullYear();
+buildFilters(); buildStage(); renderCart(); setPlay(playing); route();
+}
+</script>
+</body>
+</html>
